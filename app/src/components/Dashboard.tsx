@@ -65,8 +65,8 @@ export function Dashboard({
             <div className="truncate text-[11px] text-muted">{brief?.location || "Solana devnet"}</div>
           </div>
         </div>
-        <NavItem icon={<LayoutGrid size={16} />} label="Overview" active={view === "overview"} onClick={() => setView("overview")} />
-        <NavItem icon={<Layers size={16} />} label="Current stage" badge={waiting || undefined} active={view === "stage"} onClick={() => setView("stage")} />
+        <NavItem v="nav-overview" icon={<LayoutGrid size={16} />} label="Overview" active={view === "overview"} onClick={() => setView("overview")} />
+        <NavItem v="nav-stage" icon={<Layers size={16} />} label="Current stage" badge={waiting || undefined} active={view === "stage"} onClick={() => setView("stage")} />
         <div className="my-3 h-px bg-line" />
         <div className="px-2 pb-2 text-[11px] text-faint">Stages</div>
         {chain.stages.map((s, i) => (
@@ -111,9 +111,9 @@ export function Dashboard({
   );
 }
 
-function NavItem({ icon, label, active, onClick, badge }: { icon: React.ReactNode; label: string; active?: boolean; onClick: () => void; badge?: number }) {
+function NavItem({ icon, label, active, onClick, badge, v }: { icon: React.ReactNode; label: string; active?: boolean; onClick: () => void; badge?: number; v?: string }) {
   return (
-    <button onClick={onClick} className={`flex h-9 w-full items-center gap-2.5 rounded-[8px] px-2.5 text-[13.5px] transition-colors ${active ? "bg-green-tint font-medium text-green-ink" : "text-muted hover:bg-white"}`}>
+    <button data-v={v} onClick={onClick} className={`flex h-9 w-full items-center gap-2.5 rounded-[8px] px-2.5 text-[13.5px] transition-colors ${active ? "bg-green-tint font-medium text-green-ink" : "text-muted hover:bg-white"}`}>
       {icon}
       {label}
       {badge ? <span className="ml-auto grid h-5 min-w-5 place-items-center rounded-full bg-green px-1 text-[11px] font-semibold text-white">{badge}</span> : null}
@@ -127,7 +127,7 @@ export function RoleSwitch({ role, onRole, compact }: { role: Role; onRole: (r: 
       {!compact && <div className="px-1 pb-1.5 text-[11px] text-faint">Viewing as (demo wallets)</div>}
       <div className="flex gap-1">
         {(["funder", "builder", "inspector"] as Role[]).map((r) => (
-          <button key={r} onClick={() => onRole(r)} className={`h-8 flex-1 rounded-[8px] px-2 text-[12px] font-medium transition-colors ${role === r ? "bg-ink text-white" : "text-muted hover:bg-canvas"}`}>
+          <button key={r} data-v={compact ? undefined : `role-${r}`} onClick={() => onRole(r)} className={`h-8 flex-1 rounded-[8px] px-2 text-[12px] font-medium transition-colors ${role === r ? "bg-ink text-white" : "text-muted hover:bg-canvas"}`}>
             {ROLE_LABEL[r].name}
           </button>
         ))}
@@ -143,7 +143,7 @@ function Overview({ chain, names, evidence, fx, currency, onOpen }: { chain: Onc
   return (
     <div className="space-y-3">
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <div className="rounded-[12px] bg-green-ink p-3.5 text-white">
+        <div data-v="vault" className="rounded-[12px] bg-green-ink p-3.5 text-white">
           <div className="flex items-center gap-1.5 text-[12.5px] text-white/70"><Lock size={13} /> Locked in vault</div>
           <div className="tnum mt-1 text-[26px] font-semibold tracking-[-0.03em]">{usd(chain.vault)}</div>
           <div className="text-[12px] text-white/60">{fx ? `≈ ${local(chain.vault * fx, currency)} today` : "USDC on Solana"}</div>
@@ -154,7 +154,7 @@ function Overview({ chain, names, evidence, fx, currency, onOpen }: { chain: Onc
       </div>
 
       <div className="grid gap-3 lg:grid-cols-[1.35fr_1fr]">
-        <div className="card p-4">
+        <div data-v="stages" className="card p-4">
           <div className="mb-3 flex items-center justify-between">
             <div className="text-[14px] font-semibold">Stages</div>
             <div className="tnum text-[12.5px] text-muted">{usd(chain.total)} total</div>
@@ -177,7 +177,7 @@ function Overview({ chain, names, evidence, fx, currency, onOpen }: { chain: Onc
             })}
           </div>
         </div>
-        <div className="card relative overflow-hidden">
+        <div data-v="latest" className="card relative overflow-hidden">
           {lastPhoto ? <img src={lastPhoto} alt="Latest site photo" className="h-full max-h-[230px] w-full object-cover" /> : <div className="grid h-[230px] place-items-center text-muted">No photos yet</div>}
           <div className="absolute bottom-3 left-3 right-3 flex items-center gap-2 rounded-[10px] bg-white/95 p-2.5 text-[12.5px] shadow-[var(--shadow-card)] backdrop-blur">
             <span className="grid h-7 w-7 place-items-center rounded-full bg-green-tint text-green"><Camera size={14} /></span>
@@ -190,7 +190,7 @@ function Overview({ chain, names, evidence, fx, currency, onOpen }: { chain: Onc
       </div>
 
 
-      <div className="card overflow-hidden">
+      <div data-v="activity" className="card overflow-hidden">
         <div className="flex items-center justify-between border-b border-line px-4 py-3">
           <div className="text-[14px] font-semibold">Activity</div>
           <span className="text-[12px] text-muted">Every row is on Solana</span>
@@ -311,7 +311,7 @@ function StagePanel({ chain, row, names, cur, evidence, history, role, reload }:
     <div className="grid gap-3 xl:grid-cols-[1.5fr_1fr]">
       <div className="space-y-3">
         {/* Header card: who wants what */}
-        <div className="card p-4">
+        <div data-v="stagehead" className="card p-4">
           <div className="flex items-start gap-3">
             <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-amber-tint text-[13px] font-semibold text-amber">0{cur + 1}</span>
             <div className="min-w-0 flex-1">
@@ -323,7 +323,7 @@ function StagePanel({ chain, row, names, cur, evidence, history, role, reload }:
               <Tag tone={t.tone}>{t.text}</Tag>
             </div>
           </div>
-          <div className="mt-4 grid grid-cols-2 gap-3 border-t border-line pt-3 sm:grid-cols-4">
+          <div data-v="meta" className="mt-4 grid grid-cols-2 gap-3 border-t border-line pt-3 sm:grid-cols-4">
             <Meta k="Deadline" v={`${dateStr(s.deadline)}${overdue ? " · passed" : ""}`} />
             <Meta k="Attempts" v={String(s.attempts)} />
             <Meta k="In vault" v={usd(chain.vault)} />
@@ -333,7 +333,7 @@ function StagePanel({ chain, row, names, cur, evidence, history, role, reload }:
 
         {/* Photos */}
         {evidence && s.status !== "pending" && (
-          <div className="card p-3">
+          <div data-v="photos" className="card p-3">
             <div className="mb-2 flex items-center justify-between px-1 text-[13px]">
               <span className="font-semibold">Builder's photos</span>
               <span className="text-muted">{ago(evidence.created_at)}</span>
@@ -358,7 +358,7 @@ function StagePanel({ chain, row, names, cur, evidence, history, role, reload }:
 
         {/* Builder submit */}
         {canSubmit && (
-          <div className="card p-4">
+          <div data-v="submit" className="card p-4">
             <div className="mb-1 text-[15px] font-semibold">Post photos for this stage</div>
             <div className="mb-3 text-[13px] text-muted">Take 1 to 3 photos on site. Each photo gets a fingerprint that goes on Solana, so it cannot be swapped later.</div>
             <div className="mb-3 flex flex-wrap gap-2">
@@ -368,7 +368,7 @@ function StagePanel({ chain, row, names, cur, evidence, history, role, reload }:
             <div className="mb-2 text-[11.5px] text-faint">Demo photos (from Unsplash) for trying it without a site:</div>
             <div className="mb-3 grid grid-cols-4 gap-2">
               {SAMPLES.map((x) => (
-                <button key={x.file} onClick={() => addSample(x.file)} className="group text-left">
+                <button key={x.file} data-v={`sample-${x.file.replace(".jpg", "")}`} onClick={() => addSample(x.file)} className="group text-left">
                   <img src={`/evidence/${x.file}`} alt={x.label} className="aspect-[4/3] w-full rounded-[8px] object-cover ring-1 ring-line transition group-hover:ring-green" />
                   <div className="mt-1 truncate text-[11px] text-muted">{x.label}</div>
                 </button>
@@ -385,20 +385,20 @@ function StagePanel({ chain, row, names, cur, evidence, history, role, reload }:
               </div>
             )}
             <textarea value={note} onChange={(e) => setNote(e.target.value)} placeholder="Note for the family (optional)" className="mb-3 h-16 w-full resize-none rounded-[10px] bg-canvas p-3 text-[13px] outline-none ring-1 ring-line focus:ring-green" />
-            <button disabled={!!busy || !picked.length} onClick={submit} className="inline-flex h-11 items-center gap-2 rounded-full bg-green px-5 text-[14px] font-medium text-white disabled:opacity-50">
+            <button data-v="submit-btn" disabled={!!busy || !picked.length} onClick={submit} className="inline-flex h-11 items-center gap-2 rounded-full bg-green px-5 text-[14px] font-medium text-white disabled:opacity-50">
               <Camera size={15} /> Submit {picked.length || ""} photo{picked.length === 1 ? "" : "s"} for {names[cur]}
             </button>
           </div>
         )}
 
         {busy && (
-          <div className="flex items-center gap-2.5 rounded-[12px] bg-green-ink px-4 py-3 text-[13px] text-white">
+          <div data-v="busy" className="flex items-center gap-2.5 rounded-[12px] bg-green-ink px-4 py-3 text-[13px] text-white">
             <Loader2 size={15} className="animate-spin text-lime" /> {BUSY_TEXT[busy]}
           </div>
         )}
         {err && <div className="rounded-[12px] bg-red-tint px-4 py-3 text-[13px] text-red">{err}</div>}
         {lastSig && !busy && (
-          <a href={explorer(lastSig)} target="_blank" rel="noreferrer" className="flex items-center gap-2 rounded-[12px] bg-white px-4 py-3 text-[13px] ring-1 ring-line hover:bg-canvas">
+          <a data-v="lastsig" href={explorer(lastSig)} target="_blank" rel="noreferrer" className="flex items-center gap-2 rounded-[12px] bg-white px-4 py-3 text-[13px] ring-1 ring-line hover:bg-canvas">
             <Check size={15} className="text-green" /> Done on Solana · <span className="font-mono text-muted">{short(lastSig, 8)}</span> <ExternalLink size={13} className="ml-auto text-faint" />
           </a>
         )}
@@ -406,7 +406,7 @@ function StagePanel({ chain, row, names, cur, evidence, history, role, reload }:
 
       {/* Right column: checks + chain + actions */}
       <div className="space-y-3">
-        <div className="card p-4">
+        <div data-v="checks" className="card p-4">
           <div className="mb-2 flex items-center justify-between">
             <div className="flex items-center gap-1.5 text-[14px] font-semibold"><Sparkles size={15} className="text-green" /> AI checks</div>
             <span className="text-[12px] text-muted">{report ? `${report.checks.filter((c) => c.status === "pass").length} of ${report.checks.length} passed` : s.status === "submitted" ? "running" : "after photos"}</span>
@@ -426,7 +426,7 @@ function StagePanel({ chain, row, names, cur, evidence, history, role, reload }:
                   </div>
                 ))}
               </div>
-              <div className={`mt-3 rounded-[10px] px-3 py-2.5 text-[13px] ${report.verdict === "pass" ? "bg-green-tint text-green-ink" : "bg-red-tint text-red"}`}>{report.summary}</div>
+              <div data-v="summary" className={`mt-3 rounded-[10px] px-3 py-2.5 text-[13px] ${report.verdict === "pass" ? "bg-green-tint text-green-ink" : "bg-red-tint text-red"}`}>{report.summary}</div>
               {evidence?.attest_sig && (
                 <a href={explorer(evidence.attest_sig)} target="_blank" rel="noreferrer" className="mt-2 flex items-center gap-1.5 text-[12px] text-muted hover:text-ink">
                   Verdict recorded on Solana · report hash {short(evidence.report_hash || "", 6)} <ExternalLink size={12} />
@@ -438,7 +438,7 @@ function StagePanel({ chain, row, names, cur, evidence, history, role, reload }:
           )}
         </div>
 
-        <div className="card p-4">
+        <div data-v="chain" className="card p-4">
           <div className="mb-3 text-[14px] font-semibold">Approval chain</div>
           <Chain done={s.status !== "pending"} label="Builder posts photos" sub={s.status === "pending" ? "Waiting" : s.status === "rejected" ? "Sent back, can resubmit" : "Submitted"} />
           <Chain done={s.aiVerdict === "pass"} bad={s.aiVerdict === "flagged"} label="AI check" sub={s.aiVerdict === "pass" ? "Passed" : s.aiVerdict === "flagged" ? "Flagged, inspector blocked" : "Waiting"} />
@@ -448,12 +448,12 @@ function StagePanel({ chain, row, names, cur, evidence, history, role, reload }:
         {(canInspect || canFund || (active && role === "funder" && overdue)) && (
           <div className="flex flex-wrap gap-2">
             {canInspect && (
-              <button disabled={!!busy || s.aiVerdict !== "pass"} onClick={() => run("approve", () => actions.approve(chain.address, cur, chain.builder))} className="inline-flex h-10 items-center gap-2 rounded-full bg-green px-4 text-[13.5px] font-medium text-white disabled:opacity-40" title={s.aiVerdict !== "pass" ? "The program refuses until the AI check passes" : ""}>
+              <button data-v="approve" disabled={!!busy || s.aiVerdict !== "pass"} onClick={() => run("approve", () => actions.approve(chain.address, cur, chain.builder))} className="inline-flex h-10 items-center gap-2 rounded-full bg-green px-4 text-[13.5px] font-medium text-white disabled:opacity-40" title={s.aiVerdict !== "pass" ? "The program refuses until the AI check passes" : ""}>
                 <Check size={15} /> Approve {usd(s.amount)}
               </button>
             )}
             {(canInspect || canFund) && (
-              <button disabled={!!busy} onClick={() => run("reject", async () => actions.reject(role, chain.address, cur, await sha256Hex(`sent back ${Date.now()}`)))} className="inline-flex h-10 items-center gap-2 rounded-full bg-white px-4 text-[13.5px] font-medium text-red ring-1 ring-line">
+              <button data-v="sendback" disabled={!!busy} onClick={() => run("reject", async () => actions.reject(role, chain.address, cur, await sha256Hex(`sent back ${Date.now()}`)))} className="inline-flex h-10 items-center gap-2 rounded-full bg-white px-4 text-[13.5px] font-medium text-red ring-1 ring-line">
                 <Undo2 size={15} /> Send back
               </button>
             )}

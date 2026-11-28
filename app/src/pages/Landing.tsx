@@ -72,7 +72,7 @@ function Hero() {
         </Reveal>
       </div>
       <Reveal delay={0.4} y={40} className="container-x relative mt-14">
-        <div className="frame">
+        <div data-v="hero-frame" className="frame">
           <div className="flex items-center gap-2 rounded-t-[18px] border-b border-line bg-white px-4 py-2.5">
             <span className="flex gap-1.5">{[0, 1, 2].map((i) => <span key={i} className="h-2.5 w-2.5 rounded-full bg-canvas-2" />)}</span>
             <span className="ml-3 font-mono text-[12px] text-muted">lintel.app / {p.row?.title?.toLowerCase().replace(/\W+/g, "-") || "build"} / <b className="text-ink">overview</b></span>
@@ -432,7 +432,7 @@ function Faq() {
 
 function FooterCta() {
   return (
-    <section className="container-x mt-36">
+    <section data-v="cta" className="container-x mt-36">
       <Reveal>
         <div className="relative overflow-hidden rounded-[24px] bg-green-ink">
           <img src="/photos/cta-bricklaying.webp" alt="" className="absolute inset-0 h-full w-full object-cover opacity-30 mix-blend-luminosity" />
