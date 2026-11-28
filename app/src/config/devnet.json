@@ -1,0 +1,22 @@
+{
+  "_comment": "Devnet demo only. These role keys are public on purpose so judges can click through every role. Never use them on mainnet.",
+  "rpc": "https://api.devnet.solana.com",
+  "programId": "62hPTcWufHnMoCPPcspxV3agb26UfL4eqVUZYKvgLdXL",
+  "mint": "J6EoSVdftFucHXH3uVz3i4k9Y3Dn5HLRGpKpCXJ1GWiu",
+  "mintSymbol": "USDC (test)",
+  "attestor": "FQee17BKn6GJakDrHd75EYk4cratYVFzdhvShzTuNNxt",
+  "roles": {
+    "funder": {
+      "pubkey": "4FuZbYLrJR8u1mk3uK7iQEsNmreRfSnQmTfjN37cWqWG",
+      "secret": "3yj8bqjv19vK2mhNfhM8JJvpPttj5pR88gKTkPLeDfs4m5xBeG3b5kMb7v6hP33G7CqQWEgRNoQiSHeBpdTqQcet"
+    },
+    "builder": {
+      "pubkey": "EoujfQugDnHFQSNRdw1AviuemT7CgAyd2wGiuTeyxHzt",
+      "secret": "4wwahzYhAyjXHwDirkJ71Cc6sg6mzTXMvAhKmPJQzVjbY63L3L7zqGAP4hvtcKcZ7HSswaYV6TMK7REjvr8NqEUt"
+    },
+    "inspector": {
+      "pubkey": "AyL8k54ui1bY81M46yaMLpPYttRQsFJmU9E1f2VnZcrv",
+      "secret": "5drNm9wvbfzwNxpYfnwGBaNuPgvhDDC9Kvmi5c7fm1ZNihF8aPPUfR3jqYdb8dm3f3PrMXTBmiXTxJnzoCW6micA"
+    }
+  }
+}
