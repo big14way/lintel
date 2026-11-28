@@ -1,92 +1,134 @@
 # Lintel
 
-**Milestone escrow for people building a house back home from abroad.**
-The budget is locked in USDC on Solana. Each stage of the build pays the builder only after the site photos pass an AI check and an independent inspector signs. If a stage misses its deadline, the family takes back every unpaid dollar.
+**Lintel is a Solana escrow for people abroad who pay a builder back home: the house budget sits in a program vault, and each stage is paid only after the builder's site photos pass an AI check that is recorded on chain and an inspector signs.**
 
-- **Live app:** https://lintelhq.vercel.app (open `/app` to play the funder, builder and inspector)
-- **Program (devnet):** [`62hPTcWufHnMoCPPcspxV3agb26UfL4eqVUZYKvgLdXL`](https://explorer.solana.com/address/62hPTcWufHnMoCPPcspxV3agb26UfL4eqVUZYKvgLdXL?cluster=devnet)
-- **Demo build (devnet project account):** [`9Vuq1VgFBbmNCcEz3NgdqXmzTwxUFWfezi3bPvhVeQgF`](https://explorer.solana.com/address/9Vuq1VgFBbmNCcEz3NgdqXmzTwxUFWfezi3bPvhVeQgF?cluster=devnet)
-- **Test USDC mint (devnet):** [`J6EoSVdftFucHXH3uVz3i4k9Y3Dn5HLRGpKpCXJ1GWiu`](https://explorer.solana.com/address/J6EoSVdftFucHXH3uVz3i4k9Y3Dn5HLRGpKpCXJ1GWiu?cluster=devnet) — see `app/src/config/devnet.json`
-- **AI attestor key:** see `attestor` in `app/src/config/devnet.json`
-- **Demo video:** _link added at submission_
+If a stage misses its deadline, the family takes back every unpaid dollar. Nobody, including us, can move the money any other way.
+
+- **Live app (no wallet or sign-up needed):** https://lintelhq.vercel.app/app
+- **Demo video (2:09):** _YouTube link added at submission_
+- **Program on Solana devnet:** [`62hPTcWufHnMoCPPcspxV3agb26UfL4eqVUZYKvgLdXL`](https://explorer.solana.com/address/62hPTcWufHnMoCPPcspxV3agb26UfL4eqVUZYKvgLdXL?cluster=devnet) (Anchor, IDL published, so Explorer shows each instruction by name)
+- **Strongest proof:** on the demo build, a fake roofing photo from another site was [flagged on chain](https://explorer.solana.com/tx/5rRHsGBNWBgPSAYoSRbGEDwurP853WHcwXAMJ2uyfzfR1WxPmt3788qJ35YYJkgHGuvgq9ckQKgiUTCWH8gfePMT?cluster=devnet), the program refused the inspector's approval, and only after the real roof photo [passed](https://explorer.solana.com/tx/4LvsvhBCiP2PGF99q1F46BiZduz9H3222N9p8Aa7CjnCHHeQvE9kMbi9NpfZ6jH63jhXxivVAnSWacJHpy6bLAY8?cluster=devnet) did the inspector's [approval pay 3,000 USDC](https://explorer.solana.com/tx/A79g878vspwbpeXkvoK1vRAYFhMTz6MKNafyBR4b7gKswSNRGSp6Wrog3eiwEUaqN5jUNFVcm1385DvvgMARjK2?cluster=devnet) to the builder.
 
 ## The problem
 
-Migrants sent $729 billion home in 2025 ([IFAD](https://www.ifad.org/en/w/news/remittances-nearly-doubled-in-a-decade-to-reach-us-729-billion-in-2025-new-ifad-report-finds)). Building or repairing a house is one of the most common uses of that money, and researchers have a name for it: "remittance houses" (Mexico, El Salvador, Ecuador, Pakistan, India, Ghana, Nigeria). The failure is the same everywhere. A relative or a builder holds the money, the progress reports are a phone call ("we have reached lintel level"), and the family abroad finds out years later that the house was never built or the money went elsewhere.
+Migrants sent $729 billion home in 2025 ([IFAD](https://www.ifad.org/en/w/news/remittances-nearly-doubled-in-a-decade-to-reach-us-729-billion-in-2025-new-ifad-report-finds)), and building a house is one of the most common uses of that money. The failure is the same in every country: a relative or builder holds the money, progress is reported by phone or WhatsApp photo, and the family finds out years later. Two reported cases:
 
-Bank transfers cannot fix this. The money starts in dollars or pounds, crosses a border once, and has to be paid out over two or three years to someone the family cannot watch. Fiat build-monitoring services exist, but they hold the money themselves.
+- A Nigerian in the UK sent over $50,000 over three years; the progress photos were "either AI-generated images or random construction videos taken from social media" ([Civil Spark, 25 May 2026](https://civilspark.substack.com/p/how-his-cousin-stole-his-dream-house)).
+- A Ghanaian in Dubai sent money for seven years and was shown pictures of one tiled area, then came home to an unfinished house ([Yen.com.gh, 24 Mar 2026](https://yen.com.gh/people/301723-ghanaian-man-sends-money-build-house-cries-visit-site-return/)).
 
-## How Lintel works
+A bank transfer cannot fix this: once sent, the money is gone, and fiat escrow services hold the money themselves.
 
-1. **Fund.** The family (funder) splits the build into up to 8 stages, each with an amount and a deadline, and locks the full budget in a vault owned by the Lintel program.
-2. **Build.** When a stage is done, the builder posts photos from the site. The server stores them, fingerprints each one (sha256) and builds a manifest. The builder signs the manifest hash onto Solana with `submit_evidence`, so the photos can never be swapped later.
-3. **Check.** The AI check compares the new photos with the last approved stage (same house? stage visibly done? new progress? stock photo or screen?), rejects any photo whose fingerprint was already used in the project, and checks GPS against the site when the photo carries it. The verdict and the sha256 of the full report are written on chain by the attestor key with `record_ai_check`. The report itself is public in Supabase and can be re-hashed by anyone.
-4. **Release.** The inspector can approve only when the AI verdict for that exact evidence hash is `Pass`. The program pays that stage to the builder and moves to the next one. The funder can always release a stage themselves (their money) or send evidence back.
-5. **Reclaim.** If the current stage passes its deadline without being paid, the funder calls `reclaim` and every unpaid dollar returns. Paid stages stay paid.
+## What is different
 
-Nobody, including Lintel, can move the money in any other way.
+Build-monitoring services (DiasporaBuild, HomeBuild Naija, BuilderOS) and wallet escrow such as OPay Shield Pay hold the money and decide themselves when to release it. In Lintel the money sits in a vault owned by a Solana program, and a stage can only be paid when three things line up on chain: the builder has signed the fingerprint of the photos, an AI verdict of `Pass` has been recorded for that exact fingerprint, and the inspector signs. The family can always release a stage itself or take the rest back after a missed deadline.
 
-## On-chain program (Anchor 1.1.2, `programs/lintel`)
+## Try it: do X, see Y (about 3 minutes, nothing to install)
+
+The app runs on Solana devnet with test USDC. Three public demo wallets (funder, builder, inspector) are built in, so you can play every role from one browser. Please make your own build in step 1 so you do not change the shared demo.
+
+1. Open https://lintelhq.vercel.app/app and click **New build**, then **Lock $1,100 and start**.
+   You see a new build with $1,100 locked in the vault and four stages, the first one "Waiting for photos". The URL now holds your build's address on Solana.
+2. In the sidebar, switch to **Builder**, open **Current stage**, click the demo photo **Photo from another site**, then **Submit 1 photo for Foundation**.
+   You see three steps in a dark bar (upload and fingerprint, builder signs on Solana, AI check). After about 20 seconds the AI checks appear. They usually flag this photo, because it does not show finished footings and slab. "Verdict recorded on Solana" links to the transaction.
+3. Switch to **Inspector**.
+   You see **Approve** greyed out with the note that the program will not let the inspector approve flagged evidence. This is enforced by the program (`AiNotPassed`), not by the UI.
+4. Still as Inspector, click **Send back**. Switch to **Builder** and submit **Walls at lintel level**, or any photo of your own.
+   You see a new attempt checked. If the AI passes it, switch to **Inspector** and click **Approve $200**: the stage is paid and the build moves to the next stage. (The AI judges the photo, so a demo photo may also be flagged; that is the point.)
+5. Click **On-chain record** at the top.
+   You see your build's account on Solana Explorer, with each step listed by name: Create Project, Submit Evidence, Record Ai Check, Reject Stage, Approve Stage.
+
+The shared demo build "Mama's bungalow, Ikeja, Lagos State" is at https://lintelhq.vercel.app/app/9Vuq1VgFBbmNCcEz3NgdqXmzTwxUFWfezi3bPvhVeQgF. It shows three paid stages, including the flagged-then-passed roofing stage from the video.
+
+## What ran where
+
+| Claim | Where it ran | Proof |
+|---|---|---|
+| Rust program with stage escrow, AI-gated approval, refunds | Solana devnet | [program 62hP…dXL](https://explorer.solana.com/address/62hPTcWufHnMoCPPcspxV3agb26UfL4eqVUZYKvgLdXL?cluster=devnet), source `programs/lintel/src/lib.rs` |
+| 8 program tests: happy path, AI blocks inspector, verdict for other evidence refused, funder override, wrong signers, stage order, bad setups, deadline reclaim | local validator | `anchor test --validator legacy --provider.cluster localnet` gives `8 passing` (`tests/lintel.ts`) |
+| Fake photo flagged, inspector refused, real photo passed and paid | Solana devnet | flag [5rRH…ePMT](https://explorer.solana.com/tx/5rRHsGBNWBgPSAYoSRbGEDwurP853WHcwXAMJ2uyfzfR1WxPmt3788qJ35YYJkgHGuvgq9ckQKgiUTCWH8gfePMT?cluster=devnet), pass [4Lvs…LAY8](https://explorer.solana.com/tx/4LvsvhBCiP2PGF99q1F46BiZduz9H3222N9p8Aa7CjnCHHeQvE9kMbi9NpfZ6jH63jhXxivVAnSWacJHpy6bLAY8?cluster=devnet), payment [A79g…ARjK2](https://explorer.solana.com/tx/A79g878vspwbpeXkvoK1vRAYFhMTz6MKNafyBR4b7gKswSNRGSp6Wrog3eiwEUaqN5jUNFVcm1385DvvgMARjK2?cluster=devnet) |
+| AI check (Claude Haiku vision): reused-photo fingerprints, GPS when the photo has it, same house as last stage, stage done, not stock or a screen | Vercel function `app/api/evidence-check.ts` | each verdict is written by the attestor key `FQee17BKn6GJakDrHd75EYk4cratYVFzdhvShzTuNNxt` with the sha256 of the full report |
+| Photos, briefs and AI reports | Supabase (Postgres + Storage, read-only public RLS) | `supabase/schema.sql`; the brief's sha256 must equal `metadata_hash` on chain before it is stored (`app/api/project.ts`) |
+| Web app | Vercel | https://lintelhq.vercel.app |
+
+### Not done
+
+- **Devnet only, test USDC, not audited.**
+- **Cash-out to a local bank is not built.** The builder receives USDC; production needs an off-ramp (for example Paj Cash or Daya in Nigeria).
+- **The AI attestor is one key run by the Lintel server.** The program limits it to recording a verdict on the exact evidence hash on chain; production would publish the prompts, rotate the key and let families pick their own checker.
+- **The demo role wallets are public** (`app/src/config/devnet.json`) so anyone can try every role. Never reuse them.
+- **Demo photos are Unsplash photos**, not a real client's site. Upload your own on the builder screen.
+
+## How this meets the brief
+
+| Requirement (organisers' words) | Where it is met |
+|---|---|
+| Project name and a short description | Title and first paragraph of this README |
+| A unique Solana program written in Rust using any framework, deployed at least to devnet | `programs/lintel` (Anchor 1.1.2), deployed at `62hPTcWufHnMoCPPcspxV3agb26UfL4eqVUZYKvgLdXL` on devnet |
+| Contract deployment addresses mentioned in the README | Program address above; demo build account `9Vuq1VgFBbmNCcEz3NgdqXmzTwxUFWfezi3bPvhVeQgF`; test USDC mint `J6EoSVdftFucHXH3uVz3i4k9Y3Dn5HLRGpKpCXJ1GWiu` |
+| Public GitHub repo (README + setup instructions) | https://github.com/big14way/lintel, "Run it locally" below |
+| Demo video (under 3 minutes) and live demo link | Video link at the top (2:09); live app https://lintelhq.vercel.app |
+| Open source is mandatory | MIT licence (`LICENSE`) |
+| Be transparent about what was built before vs. during | "Built during the hackathon" below |
+| Bonus: consistent and considerable use of Solana libraries and SDKs | Anchor (`anchor-lang`, `anchor-spl` token interface, PDAs, CPI with signer seeds, events), `@anchor-lang/core` and `@solana/web3.js` in the app and server, `@solana/spl-token`, IDL published on chain |
+| Best DeFi App: payments and stablecoins, remittances using SPL stablecoins | Remittance escrow paid in SPL USDC, stage by stage |
+| Best Agentic App: AI and Solana each do real work; verifiable AI, on-chain records of model outputs | The model's verdict and the sha256 of its report are written on chain by `record_ai_check`, and `approve_stage` reads that verdict before money can move |
+| Best Solana app using Supabase | Supabase Postgres and Storage hold photos, briefs and AI reports whose hashes are on chain |
+
+## Why Solana
+
+The vault is a token account owned by the project's PDA, so only the program's own rules can move it. Every step (evidence fingerprint, AI verdict, approval, refund) is a transaction that costs a fraction of a cent, which is what makes it practical to record each one. USDC keeps a multi-year budget in dollars until each stage is paid, and anyone, from the family to an auditor, can check the full history on Explorer without trusting Lintel.
+
+## The program
 
 | Instruction | Signer | What it enforces |
 |---|---|---|
-| `create_project(id, metadata_hash, stages)` | funder | 1–8 stages, amounts > 0, deadlines in the future and increasing, funder/builder/inspector distinct; moves the total into the vault (ATA owned by the project PDA) |
-| `submit_evidence(stage, evidence_hash)` | builder | only the current stage, only when pending or sent back, before the deadline; clears any old AI verdict |
+| `create_project(id, metadata_hash, stages)` | funder | 1 to 8 stages, amounts above zero, deadlines in the future and increasing, funder/builder/inspector all different; moves the total into the vault (ATA of the project PDA) |
+| `submit_evidence(stage, evidence_hash)` | builder | current stage only, pending or sent back, before the deadline; clears any old verdict |
 | `record_ai_check(stage, evidence_hash, verdict, report_hash)` | attestor | the verdict must name the evidence hash currently on chain |
-| `approve_stage(stage)` | inspector | evidence submitted and AI verdict `Pass`; pays the stage to the builder |
-| `funder_release(stage)` | funder | evidence submitted (any verdict); pays the stage |
-| `reject_stage(stage, reason_hash)` | inspector or funder | sends submitted evidence back for a new attempt |
-| `reclaim()` | funder | current stage deadline passed; refunds everything unpaid, marks the rest `Refunded` |
+| `approve_stage(stage)` | inspector | evidence submitted and AI verdict `Pass`; pays that stage to the builder |
+| `funder_release(stage)` | funder | evidence submitted (any verdict); pays that stage |
+| `reject_stage(stage, reason_hash)` | inspector or funder | sends submitted evidence back for another attempt |
+| `reclaim()` | funder | the current stage's deadline has passed; refunds everything unpaid |
 
-PDA: `["project", funder, project_id (u64 LE)]`. Events are emitted for every step.
+PDA seeds: `["project", funder, project_id as u64 little-endian]`. Every step emits an event.
 
-`metadata_hash` is the sha256 of the project brief (title, location, stage names and descriptions). The server refuses to store a brief whose hash does not match the one locked on chain.
+## Run it locally
+
+Needs Rust, Solana CLI 3.x, Anchor 1.1.x, Node 22+ and pnpm.
+
+```bash
+git clone https://github.com/big14way/lintel && cd lintel
+pnpm install
+anchor build
+anchor test --validator legacy --provider.cluster localnet   # 8 passing, no keys needed
+```
+
+The web app needs your own Supabase project, an Anthropic API key and an attestor key (optional path):
+
+```bash
+cd app && pnpm install
+# .env: SUPABASE_URL, SUPABASE_SECRET_KEY, VITE_SUPABASE_PUBLISHABLE_KEY,
+#       ANTHROPIC_API_KEY, ANTHROPIC_MODEL=claude-haiku-5-5, ATTESTOR_SECRET
+vercel dev
+```
+
+`supabase/schema.sql` creates the tables, `scripts/setup-devnet.ts` creates demo wallets, a test USDC mint and an attestor key, and `scripts/seed-demo.ts` creates a demo build through the real server code.
 
 ## Repository
 
 ```
 programs/lintel/     Anchor program (Rust)
-tests/lintel.ts      8 tests on a local validator (happy path, AI blocks inspector, evidence mismatch,
-                     funder override, wrong signers, stage order, bad setups, deadline reclaim)
-app/                 Vite + React web app, deployed on Vercel
-app/api/             Vercel functions: project brief, evidence upload, AI check + on-chain verdict, FX rate
-supabase/schema.sql  Off-chain records (briefs, photos, AI reports) with read-only public RLS
-scripts/             Devnet setup (demo wallets, test USDC, attestor) and demo seed
+tests/lintel.ts      program tests on a local validator
+app/                 Vite + React web app (Vercel)
+app/api/             Vercel functions: brief check, evidence upload, AI check + on-chain verdict, FX rate
+supabase/schema.sql  off-chain records with read-only public RLS
+scripts/             devnet setup, demo seed, test USDC mint, send-back helper
 ```
-
-## Run it
-
-Requirements: Rust, Solana CLI 3.x, Anchor 1.1.x, Node 22+, pnpm.
-
-```bash
-# program
-pnpm install
-anchor build
-anchor test --validator legacy --provider.cluster localnet   # 8 passing
-
-# web app (needs the env vars below)
-cd app && pnpm install && vercel dev     # or: pnpm dev for the UI only
-```
-
-Environment (`.env` at the repo root, and the same names on Vercel):
-
-```
-SUPABASE_URL=            SUPABASE_SECRET_KEY=          # server only
-VITE_SUPABASE_PUBLISHABLE_KEY=                         # browser, read-only via RLS
-ANTHROPIC_API_KEY=       ANTHROPIC_MODEL=claude-haiku-5-5
-ATTESTOR_SECRET=                                       # base58 key allowed to record AI verdicts
-```
-
-`scripts/setup-devnet.ts` creates the demo wallets, the test USDC mint and the attestor key; `scripts/seed-demo.ts` creates the demo build and runs its first two stages through the real server code.
-
-## Honest limits
-
-- **Devnet only, test USDC.** Not audited. The three role wallets in `app/src/config/devnet.json` are public on purpose so anyone can try every role; never reuse them.
-- **The attestor is one key** run by the Lintel server. The program limits it to recording verdicts on the exact evidence hash, but a production version would rotate it, publish its prompts, and let families choose their own checker.
-- **Cash-out to a local bank is not built.** The builder receives USDC; a production version would add an off-ramp (for example Paj Cash or Daya in Nigeria).
-- **Demo photos come from Unsplash**, not from a real site. Upload your own on the builder screen to test it properly.
 
 ## Built during the hackathon
 
-Everything in this repository was written during the Dev3pack Global Hackathon (27–29 November 2026). There is no code from earlier projects.
+Everything in this repository was written during the Dev3pack Global Hackathon (27 to 29 November 2026). No code comes from earlier projects.
 
+## Licence
+
+MIT. Built by Godswill Idolor, Lagos.

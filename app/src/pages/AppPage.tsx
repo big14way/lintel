@@ -50,10 +50,10 @@ export default function AppPage() {
 }
 
 const DEFAULT_STAGES = [
-  { name: "Foundation", description: "Footings cast, DPC laid, ground-floor slab poured", amount: 2000, days: 30 },
-  { name: "Walls to lintel level", description: "Block walls at window-top height with the lintel band cast", amount: 3500, days: 75 },
-  { name: "Roofing", description: "Roof trusses up and roofing sheets fixed", amount: 3000, days: 120 },
-  { name: "Finishing", description: "Plaster, doors, windows, wiring and plumbing done", amount: 2500, days: 180 },
+  { name: "Foundation", description: "Footings cast, DPC laid, ground-floor slab poured", amount: 200, days: 30 },
+  { name: "Walls to lintel level", description: "Block walls at window-top height with the lintel band cast", amount: 350, days: 75 },
+  { name: "Roofing", description: "Roof trusses up and roofing sheets fixed", amount: 300, days: 120 },
+  { name: "Finishing", description: "Plaster, doors, windows, wiring and plumbing done", amount: 250, days: 180 },
 ];
 
 function NewBuild({ onDone }: { onDone: (address?: string) => void }) {
