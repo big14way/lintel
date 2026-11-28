@@ -300,8 +300,8 @@ function StagePanel({ chain, row, names, cur, evidence, history, role, reload }:
     });
     if (!sig) return;
     await run("check", async () => {
-      const r = await api.checkEvidence({ id, submitSig: sig });
-      return r.attestSig;
+      await api.checkEvidence({ id, submitSig: sig });
+      return sig; // the builder's own submission; the verdict tx is linked inside the AI checks card
     });
     setPicked([]);
     setNote("");
@@ -399,7 +399,7 @@ function StagePanel({ chain, row, names, cur, evidence, history, role, reload }:
         {err && <div className="rounded-[12px] bg-red-tint px-4 py-3 text-[13px] text-red">{err}</div>}
         {lastSig && !busy && (
           <a data-v="lastsig" href={explorer(lastSig)} target="_blank" rel="noreferrer" className="flex items-center gap-2 rounded-[12px] bg-white px-4 py-3 text-[13px] ring-1 ring-line hover:bg-canvas">
-            <Check size={15} className="text-green" /> Done on Solana · <span className="font-mono text-muted">{short(lastSig, 8)}</span> <ExternalLink size={13} className="ml-auto text-faint" />
+            <Check size={15} className="text-green" /> Signed on Solana · <span className="font-mono text-muted">{short(lastSig, 8)}</span> <ExternalLink size={13} className="ml-auto text-faint" />
           </a>
         )}
       </div>

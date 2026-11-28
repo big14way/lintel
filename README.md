@@ -35,11 +35,11 @@ The app runs on Solana devnet with test USDC. Three public demo wallets (funder,
 2. In the sidebar, switch to **Builder**, open **Current stage**, click the demo photo **Walls at lintel level**, then **Submit 1 photo for Walls to lintel level**.
    You see three steps in a dark bar (upload and fingerprint, builder signs on Solana, AI check). After about 20 seconds the AI checks appear, normally all passed, with "Verdict recorded on Solana" linking to the transaction.
 3. Switch to **Inspector** and click **Approve $350**.
-   You see "Done on Solana" with the transaction, $350 leaves the vault, and the build moves to **Roofing**.
+   You see "Signed on Solana" with the transaction, $350 leaves the vault, and the build moves to **Roofing**.
 4. Switch to **Builder** and submit the demo photo **Photo from another site** for Roofing.
    After the check you see "AI flagged": the AI compares it with the approved walls photo and reports a different building with no roof. Switch to **Inspector**: **Approve $300** is greyed out. The program itself rejects an approval of flagged evidence (`AiNotPassed`, covered by the test "blocks the inspector when the AI flags the evidence").
 5. As Inspector click **Send back**, then as **Builder** submit **Roof on, wide shot**.
-   You see the check pass (same house, roof on), and as Inspector you can approve $300.
+   You normally see the check pass (roof on, same kind of house), and as Inspector you can approve $300. The free demo photos come from two similar houses, so the AI sometimes flags this one as a different house; then switch to **Funder** and use **I've seen it, release** to pay the stage, which the program allows whatever the AI says.
 6. Click **On-chain record** at the top.
    You see your build's account on Solana Explorer, with each step listed by name (Submit Evidence, Record Ai Check, Approve Stage, Reject Stage).
 
@@ -64,7 +64,7 @@ The shared demo build "Mama's bungalow, Ikeja, Lagos State" is at https://lintel
 | Rust program with stage escrow, AI-gated approval, refunds | Solana devnet | [program 62hP…dXL](https://explorer.solana.com/address/62hPTcWufHnMoCPPcspxV3agb26UfL4eqVUZYKvgLdXL?cluster=devnet), source `programs/lintel/src/lib.rs` |
 | 8 program tests: happy path, AI blocks inspector, verdict for other evidence refused, funder override, wrong signers, stage order, bad setups, deadline reclaim | local validator | `anchor test --validator legacy --provider.cluster localnet` gives `8 passing` (`tests/lintel.ts`) |
 | Fake photo flagged, approval blocked, real photo passed and paid | Solana devnet | flag [5rRH…ePMT](https://explorer.solana.com/tx/5rRHsGBNWBgPSAYoSRbGEDwurP853WHcwXAMJ2uyfzfR1WxPmt3788qJ35YYJkgHGuvgq9ckQKgiUTCWH8gfePMT?cluster=devnet), pass [4Lvs…LAY8](https://explorer.solana.com/tx/4LvsvhBCiP2PGF99q1F46BiZduz9H3222N9p8Aa7CjnCHHeQvE9kMbi9NpfZ6jH63jhXxivVAnSWacJHpy6bLAY8?cluster=devnet), payment [A79g…ARjK2](https://explorer.solana.com/tx/A79g878vspwbpeXkvoK1vRAYFhMTz6MKNafyBR4b7gKswSNRGSp6Wrog3eiwEUaqN5jUNFVcm1385DvvgMARjK2?cluster=devnet) |
-| AI check (Claude Haiku vision): reused-photo fingerprints, GPS when the photo has it, same house as last stage, stage done, not stock or a screen | Vercel function `app/api/evidence-check.ts` | each verdict is written by the attestor key `FQee17BKn6GJakDrHd75EYk4cratYVFzdhvShzTuNNxt` with the sha256 of the full report |
+| AI check (Claude Haiku vision): photo fingerprints reused anywhere on Lintel (demo photos excepted), GPS when the photo has it, same house as last stage, stage done, not stock or a screen | Vercel function `app/api/evidence-check.ts` | each verdict is written by the attestor key `FQee17BKn6GJakDrHd75EYk4cratYVFzdhvShzTuNNxt` with the sha256 of the full report |
 | Photos, briefs and AI reports | Supabase (Postgres + Storage, read-only public RLS) | `supabase/schema.sql`; the brief's sha256 must equal `metadata_hash` on chain before it is stored (`app/api/project.ts`) |
 | Off-chain records match the chain | anyone's machine | `scripts/verify-build.ts` (public data only) |
 | Web app | Vercel | https://lintelhq.vercel.app |

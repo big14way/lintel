@@ -3,6 +3,14 @@
 // off chain and its sha256 goes on chain, so nobody can edit it afterwards.
 import { supabase, program, pk, sha256Hex, canonical, bytesToHex, hexToBytes, send, readJson, env } from "./_lib.js";
 
+// sha256 of the demo photos in app/public/evidence (stage-roof, other-site, stage-walls, stage-blockwork)
+const DEMO_PHOTOS = new Set([
+  "2a05ceae12578b948ff2147f5d6648ea1a9681bfdd891c52bd855b60b67d4480",
+  "e5d01f387c58ddfb89fb90d2c6c7b328f03a3a3a51b32c9a4a51e70fec43292e",
+  "49f25c90baf8a1156215a6cc5868e8a46cbcba4fe50d2bb09208c2ca7eddd615",
+  "702c8cf6af9d7817ea665a79ed82a0d0b904cc8306c95b11064121baa0e1404f",
+]);
+
 type Check = { id: string; label: string; status: "pass" | "warn" | "fail"; detail: string };
 
 const SYSTEM = `You check construction progress photos for an escrow service. A family abroad pays a builder stage by stage; money for a stage is only released when the photos show that stage is really done on THEIR site. Builders sometimes send photos of a different building, an old photo from an earlier stage, a stock photo or a screenshot. Be strict but fair. Judge only what the photos show. Do not call a photo stock or staged just because it is sharp, well lit or well composed; good phone cameras take good photos. Mark it staged only for concrete signs: a watermark, a render or CGI look, screen pixels or UI, a frame or screenshot border, obvious editing, or a scene that contradicts the stage. If a stage is mostly done but small parts are not visible, say so and still judge whether the main work of the stage is clearly done. Reply with JSON only.`;
@@ -78,11 +86,24 @@ export default async function handler(req: any, res: any) {
       .sort((a: any, b: any) => (a.created_at < b.created_at ? 1 : -1))[0];
     const reference = prevApproved ? (prevApproved.photos as any[]).map((p) => p.url) : [];
 
+    // Same photo in any OTHER build is the fraud we exist to stop. The four built-in demo photos
+    // are shared by every demo build on purpose, so they are exempt and labelled as such.
+    const fresh = (row.photos as any[]).filter((p) => !seen.has(p.sha256));
+    const demo = fresh.filter((p) => DEMO_PHOTOS.has(p.sha256));
+    const crossReused: { sha256: string; project: string }[] = [];
+    for (const p of fresh.filter((p) => !DEMO_PHOTOS.has(p.sha256))) {
+      const hit = (await db.from("evidence").select("project").neq("project", row.project).filter("photos", "cs", JSON.stringify([{ sha256: p.sha256 }])).limit(1)).data?.[0];
+      if (hit) crossReused.push({ sha256: p.sha256, project: hit.project });
+    }
     const checks: Check[] = [];
     checks.push(
       reused.length
-        ? { id: "reuse", label: "New photos, not reused", status: "fail", detail: `${reused.length} photo(s) were already submitted for stage ${(seen.get(reused[0].sha256) ?? 0) + 1}.` }
-        : { id: "reuse", label: "New photos, not reused", status: "pass", detail: "None of these photos appear earlier in this project." }
+        ? { id: "reuse", label: "New photos, not reused", status: "fail", detail: `${reused.length} photo(s) were already submitted for stage ${(seen.get(reused[0].sha256) ?? 0) + 1} of this build.` }
+        : crossReused.length
+        ? { id: "reuse", label: "New photos, not reused", status: "fail", detail: `${crossReused.length} photo(s) were already submitted for a different build (${crossReused[0].project.slice(0, 6)}…).` }
+        : demo.length === fresh.length
+        ? { id: "reuse", label: "New photos, not reused", status: "pass", detail: "Built-in demo photo, shared by every demo build on purpose. Any other photo is checked against every build on Lintel." }
+        : { id: "reuse", label: "New photos, not reused", status: "pass", detail: "None of these photos appear earlier in this build or in any other build on Lintel." }
     );
 
     const withGps = (row.photos as any[]).filter((p) => p.exif?.lat != null);
