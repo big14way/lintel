@@ -117,14 +117,15 @@ export default async function handler(req: any, res: any) {
       referencePhotos: reference,
       checkedAt: new Date().toISOString(),
     };
-    const reportHash = sha256Hex(canonical(report));
+    const reportRaw = canonical(report);
+    const reportHash = sha256Hex(reportRaw);
 
     const attestSig = await prog.methods
       .recordAiCheck(row.stage, hexToBytes(row.manifest_hash), verdict === "pass" ? { pass: {} } : { flagged: {} }, hexToBytes(reportHash))
       .accounts({ attestor: prog.provider.publicKey, project: projectPk } as any)
       .rpc();
 
-    await db.from("evidence").update({ ai_verdict: verdict, ai_report: report, report_hash: reportHash, attest_sig: attestSig, submit_sig: submitSig ?? row.submit_sig }).eq("id", id);
+    await db.from("evidence").update({ ai_verdict: verdict, ai_report: report, report_raw: reportRaw, report_hash: reportHash, attest_sig: attestSig, submit_sig: submitSig ?? row.submit_sig }).eq("id", id);
     send(res, 200, { verdict, report, reportHash, attestSig });
   } catch (e: any) {
     send(res, 500, { error: String(e?.message || e) });

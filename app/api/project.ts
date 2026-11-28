@@ -21,6 +21,7 @@ export default async function handler(req: any, res: any) {
       site_lat: brief.siteLat ?? null,
       site_lng: brief.siteLng ?? null,
       brief,
+      brief_raw: canonical(brief),
       brief_hash: briefHash,
       funder: onchain.funder.toBase58(),
       builder: onchain.builder.toBase58(),

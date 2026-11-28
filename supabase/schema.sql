@@ -43,3 +43,8 @@ drop policy if exists "public read evidence" on public.evidence;
 create policy "public read projects" on public.projects for select using (true);
 create policy "public read evidence" on public.evidence for select using (true);
 -- Writes only happen from the server with the secret key (bypasses RLS).
+
+-- The exact strings that were hashed (jsonb reorders keys, so re-serialising jsonb does not reproduce the hash).
+alter table public.projects add column if not exists brief_raw text;
+alter table public.evidence add column if not exists manifest_raw text;
+alter table public.evidence add column if not exists report_raw text;

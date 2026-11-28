@@ -44,7 +44,7 @@ export default async function handler(req: any, res: any) {
     const manifestHash = sha256Hex(canonical(manifest));
     const ins = await db
       .from("evidence")
-      .insert({ project, stage, attempt: (count || 0) + 1, photos: stored, note, manifest, manifest_hash: manifestHash })
+      .insert({ project, stage, attempt: (count || 0) + 1, photos: stored, note, manifest, manifest_raw: canonical(manifest), manifest_hash: manifestHash })
       .select("id")
       .single();
     if (ins.error) throw ins.error;

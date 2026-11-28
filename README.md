@@ -2,7 +2,7 @@
 
 **Lintel is a Solana escrow for people abroad who pay a builder back home: the house budget sits in a program vault, and each stage is paid only after the builder's site photos pass an AI check that is recorded on chain and an inspector signs.**
 
-If a stage misses its deadline, the family takes back every unpaid dollar. Nobody, including us, can move the money any other way.
+If a stage misses its deadline, the family takes back every unpaid dollar. The program's rules, not Lintel's server, decide when money moves.
 
 - **Live app (no wallet or sign-up needed):** https://lintelhq.vercel.app/app
 - **Demo video (2:09):** https://youtu.be/a0nULVQuJ4U
@@ -62,11 +62,24 @@ The shared demo build "Mama's bungalow, Ikeja, Lagos State" is at https://lintel
 | Fake photo flagged, approval blocked, real photo passed and paid | Solana devnet | flag [5rRH…ePMT](https://explorer.solana.com/tx/5rRHsGBNWBgPSAYoSRbGEDwurP853WHcwXAMJ2uyfzfR1WxPmt3788qJ35YYJkgHGuvgq9ckQKgiUTCWH8gfePMT?cluster=devnet), pass [4Lvs…LAY8](https://explorer.solana.com/tx/4LvsvhBCiP2PGF99q1F46BiZduz9H3222N9p8Aa7CjnCHHeQvE9kMbi9NpfZ6jH63jhXxivVAnSWacJHpy6bLAY8?cluster=devnet), payment [A79g…ARjK2](https://explorer.solana.com/tx/A79g878vspwbpeXkvoK1vRAYFhMTz6MKNafyBR4b7gKswSNRGSp6Wrog3eiwEUaqN5jUNFVcm1385DvvgMARjK2?cluster=devnet) |
 | AI check (Claude Haiku vision): reused-photo fingerprints, GPS when the photo has it, same house as last stage, stage done, not stock or a screen | Vercel function `app/api/evidence-check.ts` | each verdict is written by the attestor key `FQee17BKn6GJakDrHd75EYk4cratYVFzdhvShzTuNNxt` with the sha256 of the full report |
 | Photos, briefs and AI reports | Supabase (Postgres + Storage, read-only public RLS) | `supabase/schema.sql`; the brief's sha256 must equal `metadata_hash` on chain before it is stored (`app/api/project.ts`) |
+| Off-chain records match the chain | anyone's machine | `scripts/verify-build.ts` (public data only) |
 | Web app | Vercel | https://lintelhq.vercel.app |
+
+### Verify a build yourself
+
+Everything stored off chain (the brief, each photo, each photo manifest, each AI report) can be checked against Solana with public data only:
+
+```bash
+pnpm install
+pnpm exec tsx scripts/verify-build.ts 9Vuq1VgFBbmNCcEz3NgdqXmzTwxUFWfezi3bPvhVeQgF
+```
+
+It downloads every photo and re-hashes it, re-hashes each manifest and AI report exactly as they were hashed (the `*_raw` columns), and compares them with the evidence and report hashes in the build's on-chain account. On the demo build it prints 19 `OK` lines and "Everything stored off chain matches Solana." Use the address of your own build from the try-it steps to check that too.
 
 ### Not done
 
 - **Devnet only, test USDC, not audited.**
+- **The devnet program is still upgradeable** by its deploy key `J9jU2xwpUDxys7N1i4iYnZBeus3W3WN1bWCTHLyiuRSX`, so that key could change the rules. Before real money the upgrade authority would move to a multisig or be removed.
 - **Cash-out to a local bank is not built.** The builder receives USDC; production needs an off-ramp (for example Paj Cash or Daya in Nigeria).
 - **The AI attestor is one key run by the Lintel server.** The program limits it to recording a verdict on the exact evidence hash on chain; production would publish the prompts, rotate the key and let families pick their own checker.
 - **The demo role wallets are public** (`app/src/config/devnet.json`) so anyone can try every role. Never reuse them.
