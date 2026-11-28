@@ -18,6 +18,10 @@ Migrants sent $729 billion home in 2025 ([IFAD](https://www.ifad.org/en/w/news/r
 
 A bank transfer cannot fix this: once sent, the money is gone, and fiat escrow services hold the money themselves.
 
+## Why I'm building this
+
+My family is one of these cases. My uncle abroad had been sending money to another uncle at home to build, and we only found out recently that the project was never done. I'm building Lintel from Lagos so that families like mine pay for work that is really there.
+
 ## What is different
 
 Build-monitoring services (DiasporaBuild, HomeBuild Naija, BuilderOS) and wallet escrow such as OPay Shield Pay hold the money and decide themselves when to release it. In Lintel the money sits in a vault owned by a Solana program, and a stage can only be paid when three things line up on chain: the builder has signed the fingerprint of the photos, an AI verdict of `Pass` has been recorded for that exact fingerprint, and the inspector signs. The family can always release a stage itself or take the rest back after a missed deadline.
@@ -158,4 +162,4 @@ Everything in this repository was written during the Dev3pack Global Hackathon (
 
 ## Licence
 
-MIT. Built by Godswill Idolor, Lagos.
+MIT. Built by Godswill Idolor, Lagos, Nigeria.
