@@ -1,6 +1,6 @@
 // Stores the human-readable brief for a project that already exists on chain,
 // after checking its sha256 equals the metadata_hash the funder locked on chain.
-import { supabase, program, pk, sha256Hex, canonical, bytesToHex, send, readJson } from "./_lib";
+import { supabase, program, pk, sha256Hex, canonical, bytesToHex, send, readJson } from "./_lib.js";
 
 export default async function handler(req: any, res: any) {
   if (req.method !== "POST") return send(res, 405, { error: "POST only" });

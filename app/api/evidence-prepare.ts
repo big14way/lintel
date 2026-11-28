@@ -1,7 +1,7 @@
 // Step 1 of a submission: store the builder's photos, fingerprint each one and
 // return the manifest hash the builder then signs on chain with submit_evidence.
 import exifr from "exifr";
-import { supabase, sha256Hex, canonical, send, readJson } from "./_lib";
+import { supabase, sha256Hex, canonical, send, readJson } from "./_lib.js";
 
 export const config = { api: { bodyParser: { sizeLimit: "4mb" } } };
 

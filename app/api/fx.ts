@@ -1,5 +1,5 @@
 // Live USD exchange rate for the payout currency (shown next to the dollar budget).
-import { send } from "./_lib";
+import { send } from "./_lib.js";
 
 let cache: { at: number; rates: Record<string, number> } | null = null;
 

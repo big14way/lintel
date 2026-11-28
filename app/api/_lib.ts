@@ -3,9 +3,9 @@ import { Connection, Keypair, PublicKey } from "@solana/web3.js";
 import { AnchorProvider, Program } from "@anchor-lang/core";
 import bs58 from "bs58";
 import { createHash } from "crypto";
-import idl from "../src/idl/lintel";
+import idl from "../src/idl/lintel.js";
 import type { Lintel } from "../src/idl/lintel-types";
-import cfg from "../src/config/devnet.json";
+import cfg from "../src/config/devnet.json" with { type: "json" };
 
 export const config = cfg;
 

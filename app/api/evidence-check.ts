@@ -1,7 +1,7 @@
 // Step 2 of a submission: check the evidence the builder just signed on chain and
 // record the verdict on chain with the attestor key. The full report is stored
 // off chain and its sha256 goes on chain, so nobody can edit it afterwards.
-import { supabase, program, pk, sha256Hex, canonical, bytesToHex, hexToBytes, send, readJson, env } from "./_lib";
+import { supabase, program, pk, sha256Hex, canonical, bytesToHex, hexToBytes, send, readJson, env } from "./_lib.js";
 
 type Check = { id: string; label: string; status: "pass" | "warn" | "fail"; detail: string };
 
@@ -102,13 +102,16 @@ export default async function handler(req: any, res: any) {
     checks.push({ id: "staged", label: "Real site photo, not stock or a screen", status: ai.looks_staged ? "fail" : "pass", detail: ai.staged_reason });
 
     const verdict = checks.some((c) => c.status === "fail") ? "flagged" : "pass";
+    // Lead a flagged report with the hard failures, so the summary never reads as a pass.
+    const hard = checks.filter((c) => c.status === "fail" && (c.id === "reuse" || c.id === "gps"));
+    const summary = hard.length ? `Not accepted: ${hard.map((c) => c.detail.replace(/\.$/, "")).join("; ")}. ${ai.summary}` : ai.summary;
     const report = {
       v: 1,
       project: row.project,
       stage: row.stage,
       evidenceHash: row.manifest_hash,
       verdict,
-      summary: ai.summary,
+      summary,
       checks,
       model: ai.model,
       referencePhotos: reference,
