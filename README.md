@@ -37,6 +37,16 @@ The app runs on Solana devnet with test USDC. Three public demo wallets (funder,
 5. Click **On-chain record** at the top.
    You see your build's account on Solana Explorer, with each step listed by name: Create Project, Submit Evidence, Record Ai Check, Reject Stage, Approve Stage.
 
+To check the program itself instead (no keys or accounts; needs Rust, Solana CLI 3.x, Anchor 1.1.x and pnpm):
+
+```bash
+git clone https://github.com/big14way/lintel && cd lintel && pnpm install
+anchor build
+anchor test --validator legacy --provider.cluster localnet
+```
+
+You see `8 passing`, including "blocks the inspector when the AI flags the evidence" and "returns every unpaid stage to the funder after a missed deadline".
+
 The shared demo build "Mama's bungalow, Ikeja, Lagos State" is at https://lintelhq.vercel.app/app/9Vuq1VgFBbmNCcEz3NgdqXmzTwxUFWfezi3bPvhVeQgF. It shows three paid stages, including the flagged-then-passed roofing stage from the video.
 
 ## What ran where
