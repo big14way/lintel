@@ -2,7 +2,7 @@
 
 **Lintel is a Solana escrow for people abroad who pay a builder back home: the house budget sits in a program vault, and each stage is paid only after the builder's site photos pass an AI check that is recorded on chain and an inspector signs.**
 
-If a stage misses its deadline, the family takes back every unpaid dollar. The program's rules, not Lintel's server, decide when money moves.
+If a stage misses its deadline, the family takes back every unpaid dollar. The program's rules, not Lintel's server, decide when money moves, and the program can no longer be changed by anyone, including us.
 
 - **Live app (no wallet or sign-up needed):** https://lintelhq.vercel.app/app
 - **Demo video (2:09):** https://youtu.be/a0nULVQuJ4U
@@ -83,7 +83,7 @@ It downloads every photo and re-hashes it, re-hashes each manifest and AI report
 ### Not done
 
 - **Devnet only, test USDC, not audited.**
-- **The devnet program is still upgradeable** by its deploy key `J9jU2xwpUDxys7N1i4iYnZBeus3W3WN1bWCTHLyiuRSX`, so that key could change the rules. Before real money the upgrade authority would move to a multisig or be removed.
+- **The program can no longer be changed.** Its upgrade authority was removed on 28 Nov 2026 ([transaction](https://explorer.solana.com/tx/451a3AGLNR6XxxxFthxY1FSeCFkbhGySmczWo2cmXxtdmpuk9cfZ9baFpEHsdVJEtftyVZYaq4aS6eTedNmjrvW2?cluster=devnet)); Explorer shows `Authority: none`. A later version would be a new program at a new address.
 - **Cash-out to a local bank is not built.** The builder receives USDC; production needs an off-ramp (for example Paj Cash or Daya in Nigeria).
 - **The AI attestor is one key run by the Lintel server.** The program limits it to recording a verdict on the exact evidence hash on chain; production would publish the prompts, rotate the key and let families pick their own checker.
 - **The demo role wallets are public** (`app/src/config/devnet.json`) so anyone can try every role. Never reuse them.
