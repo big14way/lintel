@@ -90,6 +90,3 @@ ATTESTOR_SECRET=                                       # base58 key allowed to r
 
 Everything in this repository was written during the Dev3pack Global Hackathon (27–29 November 2026). There is no code from earlier projects.
 
-## Credits
-
-Photos from Unsplash under the Unsplash License: Divaris Shirichena (house stages), Hammilton Ojijo (concrete pour), Solømen (bricklaying), Sebastian (other site). Page design follows the structure of the Tessel template on the Framer Marketplace, rebuilt from scratch with our own words and images. Built by Godswill Idolor.
