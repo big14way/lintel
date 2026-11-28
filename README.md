@@ -5,7 +5,7 @@ The budget is locked in USDC on Solana. Each stage of the build pays the builder
 
 - **Live app:** https://lintelhq.vercel.app (open `/app` to play the funder, builder and inspector)
 - **Program (devnet):** [`62hPTcWufHnMoCPPcspxV3agb26UfL4eqVUZYKvgLdXL`](https://explorer.solana.com/address/62hPTcWufHnMoCPPcspxV3agb26UfL4eqVUZYKvgLdXL?cluster=devnet)
-- **Demo build (devnet project account):** [`9VPHNGq76R2q9JutiX4pM8QC4FhXkM7ZJAFwtsB5mERK`](https://explorer.solana.com/address/9VPHNGq76R2q9JutiX4pM8QC4FhXkM7ZJAFwtsB5mERK?cluster=devnet)
+- **Demo build (devnet project account):** [`9Vuq1VgFBbmNCcEz3NgdqXmzTwxUFWfezi3bPvhVeQgF`](https://explorer.solana.com/address/9Vuq1VgFBbmNCcEz3NgdqXmzTwxUFWfezi3bPvhVeQgF?cluster=devnet)
 - **Test USDC mint (devnet):** [`J6EoSVdftFucHXH3uVz3i4k9Y3Dn5HLRGpKpCXJ1GWiu`](https://explorer.solana.com/address/J6EoSVdftFucHXH3uVz3i4k9Y3Dn5HLRGpKpCXJ1GWiu?cluster=devnet) — see `app/src/config/devnet.json`
 - **AI attestor key:** see `attestor` in `app/src/config/devnet.json`
 - **Demo video:** _link added at submission_

@@ -278,7 +278,7 @@ function StagesVisual() {
   const st: [string, number, string][] = [["Foundation", 2000, "Paid"], ["Walls to lintel level", 3500, "Paid"], ["Roofing", 3000, "Needs sign-off"], ["Finishing", 2500, "Locked"]];
   return (
     <div className="rounded-[20px] bg-white p-6 shadow-[var(--shadow-frame)]">
-      <div className="mb-5 flex items-center justify-between"><div className="text-[16px] font-semibold">Mama's bungalow · Ughelli</div><Tag tone="dark">$11,000 locked</Tag></div>
+      <div className="mb-5 flex items-center justify-between"><div className="text-[16px] font-semibold">Mama's bungalow · Ikeja, Lagos</div><Tag tone="dark">$11,000 locked</Tag></div>
       {st.map(([n, a, s], j) => (
         <div key={n} className="mb-4 last:mb-0">
           <div className="mb-1.5 flex justify-between text-[14px]"><span><span className="mr-2 font-mono text-[12px] text-faint">0{j + 1}</span>{n}</span><span className="flex items-center gap-2"><span className="tnum text-muted">{usd(a)}</span><Tag tone={s === "Paid" ? "good" : s === "Locked" ? "neutral" : "warn"}>{s}</Tag></span></div>

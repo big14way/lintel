@@ -22,11 +22,11 @@ const photo = (f: string) => ({ name: f, mime: "image/jpeg", data: fs.readFileSy
 
 export const DEMO_BRIEF = (now: number) => ({
   title: "Mama's bungalow",
-  location: "Ughelli, Delta State",
+  location: "Ikeja, Lagos State",
   country: "Nigeria",
   currency: "NGN",
-  siteLat: 5.4986,
-  siteLng: 6.0039,
+  siteLat: 6.6018,
+  siteLng: 3.3515,
   stages: [
     { name: "Foundation", description: "Footings dug and cast, DPC laid, oversite slab poured", amount: 2000, deadline: now + 30 * 86400 },
     { name: "Walls to lintel level", description: "Block walls raised to window-top height with the lintel/ring beam cast", amount: 3500, deadline: now + 75 * 86400 },

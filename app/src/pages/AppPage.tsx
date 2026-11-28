@@ -58,7 +58,7 @@ const DEFAULT_STAGES = [
 
 function NewBuild({ onDone }: { onDone: (address?: string) => void }) {
   const [title, setTitle] = useState("My family house");
-  const [location, setLocation] = useState("Ughelli, Delta State");
+  const [location, setLocation] = useState("Ikeja, Lagos State");
   const [country, setCountry] = useState("Nigeria");
   const [currency, setCurrency] = useState("NGN");
   const [builder, setBuilder] = useState(rolePubkey("builder").toBase58());
