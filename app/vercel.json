@@ -1,0 +1,20 @@
+{
+  "rewrites": [
+    {
+      "source": "/app",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/app/:path*",
+      "destination": "/index.html"
+    }
+  ],
+  "functions": {
+    "api/evidence-check.ts": {
+      "maxDuration": 60
+    },
+    "api/evidence-prepare.ts": {
+      "maxDuration": 30
+    }
+  }
+}
