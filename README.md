@@ -41,7 +41,7 @@ The app runs on Solana devnet with test USDC. Three public demo wallets (funder,
 
 The AI judges each photo itself, so a result can differ from the one described; the funder can always pay a stage with **I've seen it, release** (Funder role) whatever the AI says. The same sequence ran on the shared demo build in the video (links in "What ran where").
 
-To check the program itself instead (no API keys or accounts; needs Rust, Solana CLI 3.x, Anchor CLI 1.1.x, pnpm and a local Solana keypair, which `solana-keygen new` creates if you have none):
+To check the program itself instead (nothing to sign up for; needs Rust, Solana CLI 3.x, Anchor CLI 1.1.x, pnpm and a local Solana keypair, which `solana-keygen new` creates if you have none):
 
 ```bash
 git clone https://github.com/big14way/lintel && cd lintel && pnpm install
@@ -114,7 +114,7 @@ Needs Rust, Solana CLI 3.x, Anchor CLI 1.1.x, Node 22+, pnpm and a local Solana 
 git clone https://github.com/big14way/lintel && cd lintel
 pnpm install
 anchor build
-anchor test --validator legacy --provider.cluster localnet   # 8 passing, no API keys needed
+anchor test --validator legacy --provider.cluster localnet   # 8 passing
 ```
 
 The web app needs your own Supabase project, an Anthropic API key and an attestor key (optional path):
