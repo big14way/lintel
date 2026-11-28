@@ -5,7 +5,7 @@
 If a stage misses its deadline, the family takes back every unpaid dollar. Nobody, including us, can move the money any other way.
 
 - **Live app (no wallet or sign-up needed):** https://lintelhq.vercel.app/app
-- **Demo video (2:09):** _YouTube link added at submission_
+- **Demo video (2:09):** https://youtu.be/a0nULVQuJ4U
 - **Program on Solana devnet:** [`62hPTcWufHnMoCPPcspxV3agb26UfL4eqVUZYKvgLdXL`](https://explorer.solana.com/address/62hPTcWufHnMoCPPcspxV3agb26UfL4eqVUZYKvgLdXL?cluster=devnet) (Anchor, IDL published, so Explorer shows each instruction by name)
 - **Strongest proof:** on the demo build, a fake roofing photo from another site was [flagged on chain](https://explorer.solana.com/tx/5rRHsGBNWBgPSAYoSRbGEDwurP853WHcwXAMJ2uyfzfR1WxPmt3788qJ35YYJkgHGuvgq9ckQKgiUTCWH8gfePMT?cluster=devnet), the program refused the inspector's approval, and only after the real roof photo [passed](https://explorer.solana.com/tx/4LvsvhBCiP2PGF99q1F46BiZduz9H3222N9p8Aa7CjnCHHeQvE9kMbi9NpfZ6jH63jhXxivVAnSWacJHpy6bLAY8?cluster=devnet) did the inspector's [approval pay 3,000 USDC](https://explorer.solana.com/tx/A79g878vspwbpeXkvoK1vRAYFhMTz6MKNafyBR4b7gKswSNRGSp6Wrog3eiwEUaqN5jUNFVcm1385DvvgMARjK2?cluster=devnet) to the builder.
 
