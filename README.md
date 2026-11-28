@@ -7,7 +7,7 @@ If a stage misses its deadline, the family takes back every unpaid dollar. Nobod
 - **Live app (no wallet or sign-up needed):** https://lintelhq.vercel.app/app
 - **Demo video (2:09):** https://youtu.be/a0nULVQuJ4U
 - **Program on Solana devnet:** [`62hPTcWufHnMoCPPcspxV3agb26UfL4eqVUZYKvgLdXL`](https://explorer.solana.com/address/62hPTcWufHnMoCPPcspxV3agb26UfL4eqVUZYKvgLdXL?cluster=devnet) (Anchor, IDL published, so Explorer shows each instruction by name)
-- **Strongest proof:** on the demo build, a fake roofing photo from another site was [flagged on chain](https://explorer.solana.com/tx/5rRHsGBNWBgPSAYoSRbGEDwurP853WHcwXAMJ2uyfzfR1WxPmt3788qJ35YYJkgHGuvgq9ckQKgiUTCWH8gfePMT?cluster=devnet), the program refused the inspector's approval, and only after the real roof photo [passed](https://explorer.solana.com/tx/4LvsvhBCiP2PGF99q1F46BiZduz9H3222N9p8Aa7CjnCHHeQvE9kMbi9NpfZ6jH63jhXxivVAnSWacJHpy6bLAY8?cluster=devnet) did the inspector's [approval pay 3,000 USDC](https://explorer.solana.com/tx/A79g878vspwbpeXkvoK1vRAYFhMTz6MKNafyBR4b7gKswSNRGSp6Wrog3eiwEUaqN5jUNFVcm1385DvvgMARjK2?cluster=devnet) to the builder.
+- **Strongest proof:** on the demo build, a fake roofing photo from another site was [flagged on chain](https://explorer.solana.com/tx/5rRHsGBNWBgPSAYoSRbGEDwurP853WHcwXAMJ2uyfzfR1WxPmt3788qJ35YYJkgHGuvgq9ckQKgiUTCWH8gfePMT?cluster=devnet), the inspector's approval was blocked, and only after the real roof photo [passed](https://explorer.solana.com/tx/4LvsvhBCiP2PGF99q1F46BiZduz9H3222N9p8Aa7CjnCHHeQvE9kMbi9NpfZ6jH63jhXxivVAnSWacJHpy6bLAY8?cluster=devnet) did the inspector's [approval pay 3,000 USDC](https://explorer.solana.com/tx/A79g878vspwbpeXkvoK1vRAYFhMTz6MKNafyBR4b7gKswSNRGSp6Wrog3eiwEUaqN5jUNFVcm1385DvvgMARjK2?cluster=devnet) to the builder.
 
 ## The problem
 
@@ -26,18 +26,22 @@ Build-monitoring services (DiasporaBuild, HomeBuild Naija, BuilderOS) and wallet
 
 The app runs on Solana devnet with test USDC. Three public demo wallets (funder, builder, inspector) are built in, so you can play every role from one browser. Please make your own build in step 1 so you do not change the shared demo.
 
-1. Open https://lintelhq.vercel.app/app and click **New build**, then **Lock $1,100 and start**.
-   You see a new build with $1,100 locked in the vault and four stages, the first one "Waiting for photos". The URL now holds your build's address on Solana.
-2. In the sidebar, switch to **Builder**, open **Current stage**, click the demo photo **Photo from another site**, then **Submit 1 photo for Foundation**.
-   You see three steps in a dark bar (upload and fingerprint, builder signs on Solana, AI check). After about 20 seconds the AI checks appear. They usually flag this photo, because it does not show finished footings and slab. "Verdict recorded on Solana" links to the transaction.
-3. Switch to **Inspector**.
-   You see **Approve** greyed out with the note that the program will not let the inspector approve flagged evidence. This is enforced by the program (`AiNotPassed`), not by the UI.
-4. Still as Inspector, click **Send back**. Switch to **Builder** and submit **Walls at lintel level**, or any photo of your own.
-   You see a new attempt checked. If the AI passes it, switch to **Inspector** and click **Approve $200**: the stage is paid and the build moves to the next stage. (The AI judges the photo, so a demo photo may also be flagged; that is the point.)
-5. Click **On-chain record** at the top.
-   You see your build's account on Solana Explorer, with each step listed by name: Create Project, Submit Evidence, Record Ai Check, Reject Stage, Approve Stage.
+1. Open https://lintelhq.vercel.app/app and click **New build**, then **Lock $900 and start**.
+   You see a new build with $900 locked in the vault and three stages (walls, roofing, finishing), the first one "Waiting for photos". The URL now holds your build's address on Solana.
+2. In the sidebar, switch to **Builder**, open **Current stage**, click the demo photo **Walls at lintel level**, then **Submit 1 photo for Walls to lintel level**.
+   You see three steps in a dark bar (upload and fingerprint, builder signs on Solana, AI check). After about 20 seconds the AI checks appear, normally all passed, with "Verdict recorded on Solana" linking to the transaction.
+3. Switch to **Inspector** and click **Approve $350**.
+   You see "Done on Solana" with the transaction, $350 leaves the vault, and the build moves to **Roofing**.
+4. Switch to **Builder** and submit the demo photo **Photo from another site** for Roofing.
+   After the check you see "AI flagged": the AI compares it with the approved walls photo and reports a different building with no roof. Switch to **Inspector**: **Approve $300** is greyed out. The program itself rejects an approval of flagged evidence (`AiNotPassed`, covered by the test "blocks the inspector when the AI flags the evidence").
+5. As Inspector click **Send back**, then as **Builder** submit **Roof on, wide shot**.
+   You see the check pass (same house, roof on), and as Inspector you can approve $300.
+6. Click **On-chain record** at the top.
+   You see your build's account on Solana Explorer, with each step listed by name (Submit Evidence, Record Ai Check, Approve Stage, Reject Stage).
 
-To check the program itself instead (no keys or accounts; needs Rust, Solana CLI 3.x, Anchor 1.1.x and pnpm):
+The AI judges each photo itself, so a result can differ from the one described; the funder can always pay a stage with **I've seen it, release** (Funder role) whatever the AI says. The same sequence ran on the shared demo build in the video (links in "What ran where").
+
+To check the program itself instead (no API keys or accounts; needs Rust, Solana CLI 3.x, Anchor CLI 1.1.x, pnpm and a local Solana keypair, which `solana-keygen new` creates if you have none):
 
 ```bash
 git clone https://github.com/big14way/lintel && cd lintel && pnpm install
@@ -55,7 +59,7 @@ The shared demo build "Mama's bungalow, Ikeja, Lagos State" is at https://lintel
 |---|---|---|
 | Rust program with stage escrow, AI-gated approval, refunds | Solana devnet | [program 62hP…dXL](https://explorer.solana.com/address/62hPTcWufHnMoCPPcspxV3agb26UfL4eqVUZYKvgLdXL?cluster=devnet), source `programs/lintel/src/lib.rs` |
 | 8 program tests: happy path, AI blocks inspector, verdict for other evidence refused, funder override, wrong signers, stage order, bad setups, deadline reclaim | local validator | `anchor test --validator legacy --provider.cluster localnet` gives `8 passing` (`tests/lintel.ts`) |
-| Fake photo flagged, inspector refused, real photo passed and paid | Solana devnet | flag [5rRH…ePMT](https://explorer.solana.com/tx/5rRHsGBNWBgPSAYoSRbGEDwurP853WHcwXAMJ2uyfzfR1WxPmt3788qJ35YYJkgHGuvgq9ckQKgiUTCWH8gfePMT?cluster=devnet), pass [4Lvs…LAY8](https://explorer.solana.com/tx/4LvsvhBCiP2PGF99q1F46BiZduz9H3222N9p8Aa7CjnCHHeQvE9kMbi9NpfZ6jH63jhXxivVAnSWacJHpy6bLAY8?cluster=devnet), payment [A79g…ARjK2](https://explorer.solana.com/tx/A79g878vspwbpeXkvoK1vRAYFhMTz6MKNafyBR4b7gKswSNRGSp6Wrog3eiwEUaqN5jUNFVcm1385DvvgMARjK2?cluster=devnet) |
+| Fake photo flagged, approval blocked, real photo passed and paid | Solana devnet | flag [5rRH…ePMT](https://explorer.solana.com/tx/5rRHsGBNWBgPSAYoSRbGEDwurP853WHcwXAMJ2uyfzfR1WxPmt3788qJ35YYJkgHGuvgq9ckQKgiUTCWH8gfePMT?cluster=devnet), pass [4Lvs…LAY8](https://explorer.solana.com/tx/4LvsvhBCiP2PGF99q1F46BiZduz9H3222N9p8Aa7CjnCHHeQvE9kMbi9NpfZ6jH63jhXxivVAnSWacJHpy6bLAY8?cluster=devnet), payment [A79g…ARjK2](https://explorer.solana.com/tx/A79g878vspwbpeXkvoK1vRAYFhMTz6MKNafyBR4b7gKswSNRGSp6Wrog3eiwEUaqN5jUNFVcm1385DvvgMARjK2?cluster=devnet) |
 | AI check (Claude Haiku vision): reused-photo fingerprints, GPS when the photo has it, same house as last stage, stage done, not stock or a screen | Vercel function `app/api/evidence-check.ts` | each verdict is written by the attestor key `FQee17BKn6GJakDrHd75EYk4cratYVFzdhvShzTuNNxt` with the sha256 of the full report |
 | Photos, briefs and AI reports | Supabase (Postgres + Storage, read-only public RLS) | `supabase/schema.sql`; the brief's sha256 must equal `metadata_hash` on chain before it is stored (`app/api/project.ts`) |
 | Web app | Vercel | https://lintelhq.vercel.app |
@@ -73,7 +77,7 @@ The shared demo build "Mama's bungalow, Ikeja, Lagos State" is at https://lintel
 | Requirement (organisers' words) | Where it is met |
 |---|---|
 | Project name and a short description | Title and first paragraph of this README |
-| A unique Solana program written in Rust using any framework, deployed at least to devnet | `programs/lintel` (Anchor 1.1.2), deployed at `62hPTcWufHnMoCPPcspxV3agb26UfL4eqVUZYKvgLdXL` on devnet |
+| A unique Solana program written in Rust using any framework, deployed at least to devnet | `programs/lintel` (Anchor, `anchor-lang` 1.2.2), deployed at `62hPTcWufHnMoCPPcspxV3agb26UfL4eqVUZYKvgLdXL` on devnet |
 | Contract deployment addresses mentioned in the README | Program address above; demo build account `9Vuq1VgFBbmNCcEz3NgdqXmzTwxUFWfezi3bPvhVeQgF`; test USDC mint `J6EoSVdftFucHXH3uVz3i4k9Y3Dn5HLRGpKpCXJ1GWiu` |
 | Public GitHub repo (README + setup instructions) | https://github.com/big14way/lintel, "Run it locally" below |
 | Demo video (under 3 minutes) and live demo link | Video link at the top (2:09); live app https://lintelhq.vercel.app |
@@ -104,13 +108,13 @@ PDA seeds: `["project", funder, project_id as u64 little-endian]`. Every step em
 
 ## Run it locally
 
-Needs Rust, Solana CLI 3.x, Anchor 1.1.x, Node 22+ and pnpm.
+Needs Rust, Solana CLI 3.x, Anchor CLI 1.1.x, Node 22+, pnpm and a local Solana keypair (`solana-keygen new` if you have none).
 
 ```bash
 git clone https://github.com/big14way/lintel && cd lintel
 pnpm install
 anchor build
-anchor test --validator legacy --provider.cluster localnet   # 8 passing, no keys needed
+anchor test --validator legacy --provider.cluster localnet   # 8 passing, no API keys needed
 ```
 
 The web app needs your own Supabase project, an Anthropic API key and an attestor key (optional path):
