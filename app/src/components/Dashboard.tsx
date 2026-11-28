@@ -309,7 +309,7 @@ function StagePanel({ chain, row, names, cur, evidence, history, role, reload }:
 
   return (
     <div className="grid gap-3 xl:grid-cols-[1.5fr_1fr]">
-      <div className="space-y-3">
+      <div className="min-w-0 space-y-3">
         {/* Header card: who wants what */}
         <div data-v="stagehead" className="card p-4">
           <div className="flex items-start gap-3">
@@ -405,46 +405,7 @@ function StagePanel({ chain, row, names, cur, evidence, history, role, reload }:
       </div>
 
       {/* Right column: checks + chain + actions */}
-      <div className="space-y-3">
-        <div data-v="checks" className="card p-4">
-          <div className="mb-2 flex items-center justify-between">
-            <div className="flex items-center gap-1.5 text-[14px] font-semibold"><Sparkles size={15} className="text-green" /> AI checks</div>
-            <span className="text-[12px] text-muted">{report ? `${report.checks.filter((c) => c.status === "pass").length} of ${report.checks.length} passed` : s.status === "submitted" ? "running" : "after photos"}</span>
-          </div>
-          {report ? (
-            <>
-              <div className="space-y-2.5">
-                {report.checks.map((c) => (
-                  <div key={c.id} className="flex gap-2.5 text-[13px]">
-                    <span className={`mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full ${c.status === "pass" ? "bg-green-tint text-green" : c.status === "warn" ? "bg-amber-tint text-amber" : "bg-red-tint text-red"}`}>
-                      {c.status === "pass" ? <Check size={12} /> : c.status === "warn" ? <CircleAlert size={12} /> : <X size={12} />}
-                    </span>
-                    <div>
-                      <div className="font-medium">{c.label}</div>
-                      <div className="text-[12.5px] leading-snug text-muted">{c.detail}</div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-              <div data-v="summary" className={`mt-3 rounded-[10px] px-3 py-2.5 text-[13px] ${report.verdict === "pass" ? "bg-green-tint text-green-ink" : "bg-red-tint text-red"}`}>{report.summary}</div>
-              {evidence?.attest_sig && (
-                <a href={explorer(evidence.attest_sig)} target="_blank" rel="noreferrer" className="mt-2 flex items-center gap-1.5 text-[12px] text-muted hover:text-ink">
-                  Verdict recorded on Solana · report hash {short(evidence.report_hash || "", 6)} <ExternalLink size={12} />
-                </a>
-              )}
-            </>
-          ) : (
-            <div className="text-[13px] text-muted">When the builder posts photos, the AI checks they are new, from this house, and show this stage done. Its verdict is written on Solana before anyone can approve.</div>
-          )}
-        </div>
-
-        <div data-v="chain" className="card p-4">
-          <div className="mb-3 text-[14px] font-semibold">Approval chain</div>
-          <Chain done={s.status !== "pending"} label="Builder posts photos" sub={s.status === "pending" ? "Waiting" : s.status === "rejected" ? "Sent back, can resubmit" : "Submitted"} />
-          <Chain done={s.aiVerdict === "pass"} bad={s.aiVerdict === "flagged"} label="AI check" sub={s.aiVerdict === "pass" ? "Passed" : s.aiVerdict === "flagged" ? "Flagged, inspector blocked" : "Waiting"} />
-          <Chain done={s.status === "released"} label="Inspector signs" sub={s.status === "released" ? "Paid to builder" : "Waiting"} last />
-        </div>
-
+      <div className="min-w-0 space-y-3">
         {(canInspect || canFund || (active && role === "funder" && overdue)) && (
           <div className="flex flex-wrap gap-2">
             {canInspect && (
@@ -472,6 +433,45 @@ function StagePanel({ chain, row, names, cur, evidence, history, role, reload }:
         {canInspect && s.aiVerdict !== "pass" && s.aiVerdict !== "none" && (
           <div className="flex gap-2 rounded-[10px] bg-amber-tint px-3 py-2.5 text-[12.5px] text-amber"><Hourglass size={14} className="mt-0.5 shrink-0" /> The program will not let the inspector approve flagged evidence. Send it back, or the funder can release it.</div>
         )}
+        <div data-v="checks" className="card p-4">
+          <div className="mb-2 flex items-center justify-between">
+            <div className="flex items-center gap-1.5 text-[14px] font-semibold"><Sparkles size={15} className="text-green" /> AI checks</div>
+            <span className="text-[12px] text-muted">{report ? `${report.checks.filter((c) => c.status === "pass").length} of ${report.checks.length} passed` : s.status === "submitted" ? "running" : "after photos"}</span>
+          </div>
+          {report ? (
+            <>
+              <div className="space-y-2.5">
+                {report.checks.map((c) => (
+                  <div key={c.id} className="flex gap-2.5 text-[13px]">
+                    <span className={`mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full ${c.status === "pass" ? "bg-green-tint text-green" : c.status === "warn" ? "bg-amber-tint text-amber" : "bg-red-tint text-red"}`}>
+                      {c.status === "pass" ? <Check size={12} /> : c.status === "warn" ? <CircleAlert size={12} /> : <X size={12} />}
+                    </span>
+                    <div>
+                      <div className="font-medium">{c.label}</div>
+                      <div className="line-clamp-3 text-[12.5px] leading-snug text-muted" title={c.detail}>{c.detail}</div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+              <div data-v="summary" className={`mt-3 break-words rounded-[10px] px-3 py-2.5 text-[13px] ${report.verdict === "pass" ? "bg-green-tint text-green-ink" : "bg-red-tint text-red"}`}>{report.summary}</div>
+              {evidence?.attest_sig && (
+                <a href={explorer(evidence.attest_sig)} target="_blank" rel="noreferrer" className="mt-2 flex items-center gap-1.5 text-[12px] text-muted hover:text-ink">
+                  Verdict recorded on Solana · report hash {short(evidence.report_hash || "", 6)} <ExternalLink size={12} />
+                </a>
+              )}
+            </>
+          ) : (
+            <div className="text-[13px] text-muted">When the builder posts photos, the AI checks they are new, from this house, and show this stage done. Its verdict is written on Solana before anyone can approve.</div>
+          )}
+        </div>
+
+        <div data-v="chain" className="card p-4">
+          <div className="mb-3 text-[14px] font-semibold">Approval chain</div>
+          <Chain done={s.status !== "pending"} label="Builder posts photos" sub={s.status === "pending" ? "Waiting" : s.status === "rejected" ? "Sent back, can resubmit" : "Submitted"} />
+          <Chain done={s.aiVerdict === "pass"} bad={s.aiVerdict === "flagged"} label="AI check" sub={s.aiVerdict === "pass" ? "Passed" : s.aiVerdict === "flagged" ? "Flagged, inspector blocked" : "Waiting"} />
+          <Chain done={s.status === "released"} label="Inspector signs" sub={s.status === "released" ? "Paid to builder" : "Waiting"} last />
+        </div>
+
         {history.length > 1 && (
           <div className="card p-3">
             <div className="mb-2 px-1 text-[13px] font-semibold">Earlier attempts</div>
